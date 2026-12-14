@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>01 // FRONTEND & 2ND SEM NETCOMM REVIEWER | CCS Red Fox Warriors</title>
+  <style>
+    :root {
+      --bg: #030712;
+      --panel: rgba(10, 19, 36, 0.9);
+      --card-bg: rgba(6, 12, 24, 0.94);
+      --cyan: #00f0ff;
+      --red: #ff2a5f;
+      --green: #00ff88;
+      --gold: #fbbf24;
+      --text: #f8fafc;
+      --sub: #94a3b8;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(255, 42, 95, 0.14), transparent 38%),
+        radial-gradient(circle at 88% 85%, rgba(0, 240, 255, 0.14), transparent 42%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+    .container { max-width: 1380px; margin: 0 auto; display: none; }
+    .container.unlocked { display: block; }
+
+    /* ADMIN ACCESS GATE OVERLAY */
+    #adminAccessShield {
+      position: fixed; inset: 0; z-index: 9999; background: #020612;
+      display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+    }
+    .shield-box {
+      max-width: 480px; width: 100%; background: rgba(10, 19, 36, 0.96);
+      border: 1.5px solid var(--red); border-top: 4px solid var(--red);
+      border-radius: 16px; padding: 2rem; text-align: center;
+      box-shadow: 0 20px 50px rgba(255, 42, 95, 0.25);
+    }
+    .shield-box h2 { font-family: var(--mono); color: var(--red); font-size: 1.15rem; margin-bottom: 0.65rem; }
+    .shield-box p { font-size: 0.88rem; color: #cbd5e1; line-height: 1.55; margin-bottom: 1.25rem; }
+    .shield-btn {
+      display: inline-block; padding: 0.72rem 1.3rem; border-radius: 9px;
+      background: linear-gradient(90deg, var(--red), #be123c); color: #fff;
+      font-family: var(--mono); font-size: 0.8rem; font-weight: 900; text-decoration: none;
+    }
+
+    /* TOP NAVIGATION BAR */
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+      padding: 1rem 1.4rem; background: var(--panel); backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 240, 255, 0.38); border-top: 3px solid var(--green);
+      border-radius: 16px; margin-bottom: 1.5rem;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+    }
+    .brand-cluster { display: flex; align-items: center; gap: 0.9rem; }
+    .brand-badges { display: flex; align-items: center; gap: 0.45rem; }
+    .hex-badge {
+      width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-weight: 900; font-size: 0.85rem;
+      background: rgba(255, 42, 95, 0.16); border: 1.5px solid var(--red); color: var(--red);
+    }
+    .hex-badge.cyan { background: rgba(0, 240, 255, 0.14); border-color: var(--cyan); color: var(--cyan); }
+    .topbar h1 { font-family: var(--mono); font-size: 1.12rem; color: var(--cyan); letter-spacing: 0.04em; }
+    .topbar p { font-size: 0.8rem; color: var(--sub); margin-top: 0.2rem; }
+    .nav-cluster { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .live-badge {
+      font-family: var(--mono); font-size: 0.72rem; font-weight: 900; padding: 0.34rem 0.78rem;
+      border-radius: 999px; background: rgba(0, 255, 136, 0.14); border: 1px solid var(--green);
+      color: var(--green); box-shadow: 0 0 12px rgba(0, 255, 136, 0.25);
+    }
+    .nav-btn {
+      font-family: var(--mono); font-size: 0.76rem; font-weight: 900; text-decoration: none;
+      padding: 0.52rem 1.05rem; border-radius: 9px; border: 1px solid var(--gold);
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.2), rgba(0, 240, 255, 0.16));
+      color: var(--gold); transition: all 0.2s ease; cursor: pointer;
+    }
+    .nav-btn:hover { background: var(--gold); color: #030712; box-shadow: 0 0 16px rgba(251, 191, 36, 0.5); }
+
+    /* MAIN GRID */
+    .grid-2 { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 1.4rem; align-items: start; }
+    .panel-card {
+      background: var(--panel); backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 16px; padding: 1.4rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.58); margin-bottom: 1.4rem;
+    }
+    .panel-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;
+      padding-bottom: 0.85rem; margin-bottom: 1rem; border-bottom: 1px solid rgba(0, 240, 255, 0.18);
+    }
+    .panel-head h2 { font-family: var(--mono); font-size: 0.96rem; color: var(--cyan); }
+    .admin-tag {
+      font-family: var(--mono); font-size: 0.68rem; font-weight: 900; padding: 0.24rem 0.65rem;
+      border-radius: 6px; background: rgba(251, 191, 36, 0.15); border: 1px solid var(--gold); color: var(--gold);
+    }
+
+    /* TABS */
+    .subject-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.1rem; flex-wrap: wrap; }
+    .tab-btn {
+      font-family: var(--mono); font-size: 0.74rem; font-weight: 800; padding: 0.5rem 0.95rem;
+      border-radius: 8px; border: 1px solid rgba(0, 240, 255, 0.3); background: var(--card-bg);
+      color: var(--sub); cursor: pointer; transition: all 0.18s ease;
+    }
+    .tab-btn:hover { border-color: var(--cyan); color: #fff; }
+    .tab-btn.active { background: var(--cyan); color: #030712; border-color: var(--cyan); box-shadow: 0 0 14px rgba(0, 240, 255, 0.4); }
+
+    /* TASK & REVIEWER CARDS */
+    .task-card {
+      padding: 1.1rem; border-radius: 12px; background: var(--card-bg);
+      border: 1px solid rgba(0, 240, 255, 0.26); border-left: 4px solid var(--cyan);
+      margin-bottom: 0.9rem; transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .task-card:hover { transform: translateX(3px); border-color: var(--cyan); }
+    .task-card.lab { border-left-color: var(--red); }
+    .task-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.45rem; flex-wrap: wrap; }
+    .pill-lec { font-family: var(--mono); font-size: 0.68rem; font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 5px; background: rgba(0, 240, 255, 0.16); color: var(--cyan); }
+    .pill-lab { font-family: var(--mono); font-size: 0.68rem; font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 5px; background: rgba(255, 42, 95, 0.18); color: #fda4af; }
+    .pill-peso { font-family: var(--mono); font-size: 0.7rem; font-weight: 900; padding: 0.2rem 0.65rem; border-radius: 5px; background: rgba(251, 191, 36, 0.18); border: 1px solid var(--gold); color: var(--gold); }
+
+    /* REVIEWER GRID */
+    .reviewer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem; }
+    .rev-box {
+      padding: 1rem; border-radius: 12px; background: var(--card-bg);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+    }
+    .rev-box h4 { font-family: var(--mono); font-size: 0.82rem; color: var(--green); margin-bottom: 0.45rem; }
+    .rev-box ul { padding-left: 1.1rem; font-size: 0.8rem; color: #cbd5e1; line-height: 1.5; }
+    .rev-box code { color: var(--cyan); font-family: var(--mono); font-size: 0.76rem; }
+
+    /* FORM & INPUTS */
+    .form-group { margin-bottom: 0.75rem; }
+    .form-group label { display: block; font-family: var(--mono); font-size: 0.7rem; color: var(--sub); margin-bottom: 0.3rem; }
+    .input, .select, .textarea {
+      width: 100%; padding: 0.68rem 0.85rem; border-radius: 8px; border: 1px solid rgba(0, 240, 255, 0.32);
+      background: var(--card-bg); color: #fff; font-size: 0.84rem;
+    }
+    .btn-submit {
+      width: 100%; padding: 0.82rem; border-radius: 9px; border: none; font-family: var(--mono);
+      font-size: 0.82rem; font-weight: 900; letter-spacing: 0.05em;
+      background: linear-gradient(90deg, var(--cyan), var(--green)); color: #030712; cursor: pointer;
+    }
+    .btn-submit:disabled { opacity: 0.45; cursor: not-allowed; }
+    .reward-card {
+      padding: 1rem; border-radius: 11px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(251, 191, 36, 0.12));
+      border: 1.5px solid var(--gold); margin-bottom: 0.85rem;
+    }
+    .empty-box {
+      text-align: center; padding: 1.5rem 1rem; border-radius: 10px;
+      border: 1px dashed rgba(0, 240, 255, 0.35); background: rgba(4, 9, 20, 0.7);
+      font-family: var(--mono); font-size: 0.8rem; color: var(--sub);
+    }
+    @media (max-width: 960px) {
+      .grid-2, .reviewer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- STRICT ADMIN-ONLY SHIELD -->
+  <div id="adminAccessShield">
+    <div class="shield-box">
+      <h2>⛔ RESTRICTED ADMIN MODULE (01)</h2>
+      <p>
+        Ang module na ito ay eksklusibo lamang kay <strong>Admin Gimbert Ludovice</strong>.
+        Ipinagbabawal ang pag-access ng mga Student accounts dito.
+      </p>
+      <a href="../../index.html" class="shield-btn">← Return to Arena Home</a>
+    </div>
+  </div>
+
+  <div class="container" id="protectedModuleContainer">
+    <!-- TOP HEADER -->
+    <header class="topbar">
+      <div class="brand-cluster">
+        <div class="brand-badges">
+          <div class="hex-badge">RFW</div>
+          <div class="hex-badge cyan">01</div>
+        </div>
+        <div>
+          <h1>01 // FRONTEND &amp; 2ND SEM NETCOMM REVIEWER</h1>
+          <p>CCS Red Fox Warriors • Admin Gimbert Exclusive Control • LEC &amp; LAB Reviewer</p>
+        </div>
+      </div>
+      <div class="nav-cluster">
+        <span class="live-badge" id="adminOnlineBadge">● ADMIN GIMBERT ONLINE</span>
+        <a href="../../index.html" id="backToAdminBtn" class="nav-btn" onclick="prepareBackToAdmin()">← Back to Admin</a>
+      </div>
+    </header>
+
+    <div class="grid-2">
+      <!-- LEFT: 2ND SEM LEC & LAB TASKS + PROFESSIONAL REVIEWER -->
+      <div>
+        <section class="panel-card">
+          <div class="panel-head">
+            <h2>📘 2ND SEM: NETWORK &amp; COMMUNICATION (LEC &amp; LAB PROJECTS)</h2>
+            <span class="admin-tag">ADMIN DASHBOARD SYNCED</span>
+          </div>
+
+          <div class="subject-tabs">
+            <button type="button" class="tab-btn active" onclick="filterSubject('ALL', this)">ALL LEC &amp; LAB</button>
+            <button type="button" class="tab-btn" onclick="filterSubject('LEC', this)">NETWORK &amp; COMM LEC</button>
+            <button type="button" class="tab-btn" onclick="filterSubject('LAB', this)">NETWORK &amp; COMM LAB</button>
+          </div>
+
+          <div id="gimbertTasksContainer"></div>
+        </section>
+
+        <!-- PROFESSIONAL 2ND SEM STUDENT REVIEWER -->
+        <section class="panel-card" style="border-color:rgba(0,255,136,0.4);">
+          <div class="panel-head">
+            <h2>🎓 2ND SEM NETCOMM EXAM &amp; PRACTICAL REVIEWER</h2>
+            <span class="live-badge">BSIT / BSCS CORE</span>
+          </div>
+
+          <div class="reviewer-grid">
+            <div class="rev-box">
+              <h4>1. OSI 7-Layer vs TCP/IP Model (LEC)</h4>
+              <ul>
+                <li><strong>Layer 7 (Application):</strong> HTTP/HTTPS, DNS, DHCP, FTP, SSH</li>
+                <li><strong>Layer 4 (Transport):</strong> TCP (Reliable, 3-Way Handshake) &amp; UDP (Fast, VoIP)</li>
+                <li><strong>Layer 3 (Network):</strong> IPv4/IPv6 Routing, ICMP, OSPF, Packet Forwarding</li>
+                <li><strong>Layer 2 (Data Link):</strong> Ethernet Frames, MAC Address, 802.1Q VLAN Trunk</li>
+                <li><strong>Layer 1 (Physical):</strong> Cat6 UTP, Fiber Optic, Bitstream Signaling</li>
+              </ul>
+            </div>
+
+            <div class="rev-box">
+              <h4>2. IPv4 CIDR &amp; VLSM Subnetting Cheat Sheet (LEC)</h4>
+              <ul>
+                <li><code>/24 (255.255.255.0)</code> → 254 Usable Hosts</li>
+                <li><code>/25 (255.255.255.128)</code> → 126 Usable Hosts</li>
+                <li><code>/26 (255.255.255.192)</code> → 62 Usable Hosts</li>
+                <li><code>/27 (255.255.255.224)</code> → 30 Usable Hosts</li>
+                <li><code>/30 (255.255.255.252)</code> → 2 Hosts (Router-to-Router WAN)</li>
+              </ul>
+            </div>
+
+            <div class="rev-box">
+              <h4>3. Cisco IOS Essential Switch &amp; VLAN Commands (LAB)</h4>
+              <ul>
+                <li><code>vlan 10</code> / <code>name STUDENTS</code> — Create VLAN</li>
+                <li><code>switchport mode access</code> / <code>switchport access vlan 10</code></li>
+                <li><code>switchport mode trunk</code> — Carry multiple VLANs (802.1Q)</li>
+                <li><code>switchport port-security</code> — Prevent MAC flooding</li>
+                <li><code>show vlan brief</code> &amp; <code>show interfaces trunk</code></li>
+              </ul>
+            </div>
+
+            <div class="rev-box">
+              <h4>4. Router-on-a-Stick, OSPF &amp; DHCP (LAB)</h4>
+              <ul>
+                <li><code>interface g0/0.10</code> → <code>encapsulation dot1Q 10</code></li>
+                <li><code>router ospf 1</code> → <code>network 192.168.10.0 0.0.0.255 area 0</code></li>
+                <li><code>ip dhcp pool CCS_LAN</code> → <code>default-router 192.168.10.1</code></li>
+                <li><code>ip helper-address 192.168.10.2</code> — Relay DHCP across VLANs</li>
+                <li><code>copy running-config startup-config</code> — Save NVRAM</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT: TEST SUBMISSION + ADMIN CONGRATULATIONS -->
+      <div>
+        <section class="panel-card">
+          <div class="panel-head">
+            <h2>⚡ ADMIN TEST SUBMISSION SIMULATOR</h2>
+          </div>
+          <form id="studentTaskSubmitForm">
+            <div class="form-group">
+              <label for="selectTaskId">SELECT ADMIN ASSIGNED PROJECT / TASK</label>
+              <select id="selectTaskId" class="select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="studentFullName">STUDENT FULL NAME</label>
+              <input type="text" id="studentFullName" class="input" placeholder="e.g., Faith Santiago" required />
+            </div>
+            <div class="form-group">
+              <label for="studentEmail">TRIMEX EMAIL</label>
+              <input type="email" id="studentEmail" class="input" placeholder="f.santiago@student.trimexcolleges.edu.ph" required />
+            </div>
+            <div class="form-group">
+              <label for="studentGcashOrProof">OUTPUT LINK / .PKT FILE + GCASH #</label>
+              <input type="text" id="studentGcashOrProof" class="input" placeholder="Link / Filename + GCash # para sa ₱100" required />
+            </div>
+            <div class="form-group">
+              <label for="studentNotes">CONFIGURATION / REVIEWER SUMMARY</label>
+              <textarea id="studentNotes" class="textarea" rows="3" placeholder="Ilagay ang iyong VLAN/IP summary o sagot..."></textarea>
+            </div>
+            <button type="submit" id="submitTaskBtn" class="btn-submit">📤 SEND TO ADMIN DASHBOARD</button>
+          </form>
+          <div id="submitFeedback" style="margin-top:0.75rem;font-family:var(--mono);font-size:0.76rem;color:var(--green);"></div>
+        </section>
+
+        <section class="panel-card" style="border-color:rgba(251,191,36,0.45);">
+          <div class="panel-head">
+            <h2>🏆 ADMIN VERIFIED &amp; ₱100 REWARDS</h2>
+          </div>
+          <div id="congratsRewardsFeed"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ADMIN GIMBERT DETECTION & STUDENT LOCKDOWN */
+    function detectAdminGimbertOnline() {
+      const candidateKeys = [
+        'ccs_admin_session',
+        'ccs_logged_in_user',
+        'ccs_current_user',
+        'currentUser',
+        'userSession',
+        'adminSession',
+        'ccs_role',
+        'auth_user'
+      ];
+
+      let isAdmin = false;
+      for (const key of candidateKeys) {
+        const val = localStorage.getItem(key) || sessionStorage.getItem(key);
+        if (!val) continue;
+        const lower = val.toLowerCase();
+        if (lower.includes('student') && !lower.includes('gimbert') && !lower.includes('"admin"')) {
+          return false;
+        }
+        if (
+          lower.includes('gimbert') ||
+          lower.includes('ludovice') ||
+          lower.includes('"role":"admin"') ||
+          lower.includes('"role": "admin"') ||
+          lower === 'admin'
+        ) {
+          isAdmin = true;
+        }
+      }
+
+      if (!isAdmin) {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          const v = (localStorage.getItem(k) || '').toLowerCase();
+          if (k && (k.includes('admin') || k.includes('session') || k.includes('user'))) {
+            if (v.includes('gimbert') || v.includes('ludovice')) {
+              isAdmin = true;
+              break;
+            }
+          }
+        }
+      }
+      return isAdmin;
+    }
+
+    function enforceAdminOnlyAccess() {
+      const shield = document.getElementById('adminAccessShield');
+      const container = document.getElementById('protectedModuleContainer');
+      const backBtn = document.getElementById('backToAdminBtn');
+      const badge = document.getElementById('adminOnlineBadge');
+
+      if (detectAdminGimbertOnline()) {
+        shield.style.display = 'none';
+        container.classList.add('unlocked');
+        badge.textContent = '● ADMIN GIMBERT ONLINE';
+        backBtn.textContent = '← Back to Admin';
+      } else {
+        container.classList.remove('unlocked');
+        shield.style.display = 'flex';
+        setTimeout(() => {
+          window.location.replace('../../index.html');
+        }, 1800);
+      }
+    }
+
+    function prepareBackToAdmin() {
+      localStorage.setItem('ccs_return_to_admin', 'true');
+      localStorage.setItem('ccs_active_view', 'admin');
+    }
+
+    enforceAdminOnlyAccess();
+    window.addEventListener('storage', enforceAdminOnlyAccess);
+
+    const TASKS_KEY = 'ccs_gimbert_fullstack_tasks';
+    const SUBMISSIONS_KEY = 'ccs_gimbert_fullstack_submissions';
+    let currentFilter = 'ALL';
+
+    const DEFAULT_2ND_SEM_PROJECTS = [
+      {
+        id: 'NET-LEC-201',
+        subject: 'LEC',
+        subjectTitle: 'Network and Communication Lec',
+        title: 'Module 01 Reviewer: Enterprise VLSM Subnetting & IPv4 Addressing Plan',
+        instructions: 'Idisenyo ang VLSM addressing table para sa 4 na departments (Admin: 60 hosts, Faculty: 30 hosts, Lab A: 120 hosts, Server Room: 14 hosts) gamit ang 172.16.0.0/22.',
+        rewardAmount: 100,
+        createdBy: 'Admin Gimbert Ludovice'
+      },
+      {
+        id: 'NET-LAB-202',
+        subject: 'LAB',
+        subjectTitle: 'Network and Communication Lab',
+        title: 'Lab 01 Capstone: Multi-VLAN 802.1Q Trunking & Router-on-a-Stick (.pkt)',
+        instructions: 'Bumuo ng topology sa Cisco Packet Tracer na may 1 Router (2911), 2 Switches (2960), at 4 PCs sa VLAN 10, 20, at 30. I-verify ang Inter-VLAN ping.',
+        rewardAmount: 100,
+        createdBy: 'Admin Gimbert Ludovice'
+      }
+    ];
+
+    function getAdminSavedTasks() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(TASKS_KEY) || '[]');
+        if (!Array.isArray(raw) || raw.length === 0) {
+          localStorage.setItem(TASKS_KEY, JSON.stringify(DEFAULT_2ND_SEM_PROJECTS));
+          return DEFAULT_2ND_SEM_PROJECTS;
+        }
+        return raw;
+      } catch {
+        return DEFAULT_2ND_SEM_PROJECTS;
+      }
+    }
+
+    function filterSubject(type, btn) {
+      currentFilter = type;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const tasks = getAdminSavedTasks();
+      const filtered = currentFilter === 'ALL' ? tasks : tasks.filter(t => t.subject === currentFilter);
+      const container = document.getElementById('gimbertTasksContainer');
+      const select = document.getElementById('selectTaskId');
+      const submitBtn = document.getElementById('submitTaskBtn');
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-box">Walang naka-filter na project sa kategoryang ito.</div>`;
+      } else {
+        container.innerHTML = filtered.map(t => `
+          <div class="task-card ${t.subject === 'LAB' ? 'lab' : ''}">
+            <div class="task-top">
+              <div>
+                <span class="${t.subject === 'LAB' ? 'pill-lab' : 'pill-lec'}">${t.subject} • ${t.id}</span>
+                <strong style="margin-left:0.45rem;font-size:0.95rem;color:#fff;">${t.title}</strong>
+              </div>
+              <span class="pill-peso">₱${t.rewardAmount || 100} REWARD</span>
+            </div>
+            <p style="font-size:0.84rem;color:#cbd5e1;margin:0.45rem 0;line-height:1.5;">${t.instructions}</p>
+            <small style="font-family:var(--mono);font-size:0.68rem;color:#7dd3fc;">
+              Course: ${t.subjectTitle} • Issued by: ${t.createdBy || 'Admin Gimbert Ludovice'}
+            </small>
+          </div>
+        `).join('');
+      }
+
+      select.innerHTML = tasks.map(t =>
+        `<option value="${t.id}">[${t.subject}] ${t.id} — ${t.title} (₱${t.rewardAmount || 100})</option>`
+      ).join('');
+      submitBtn.disabled = !tasks.length;
+    }
+
+    function renderCongratsRewards() {
+      const subs = JSON.parse(localStorage.getItem(SUBMISSIONS_KEY) || '[]');
+      const approved = subs.filter(s => s.status === 'APPROVED_REWARDED');
+      const box = document.getElementById('congratsRewardsFeed');
+
+      box.innerHTML = approved.length
+        ? approved.map(s => `
+            <div class="reward-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+                <strong style="color:#fff;">🎉 ${s.studentName}</strong>
+                <span class="pill-peso">+₱${s.rewardAmount || 100} SENT</span>
+              </div>
+              <div style="font-size:0.8rem;color:#fef3c7;margin-bottom:0.35rem;">
+                <strong>Project:</strong> ${s.taskId} — ${s.taskTitle}
+              </div>
+              <div style="font-size:0.82rem;color:#6ee7b7;background:rgba(3,7,18,0.72);padding:0.55rem;border-radius:8px;">
+                💬 <strong>Admin:</strong> "${s.congratsMessage}"
+              </div>
+              <small style="display:block;margin-top:0.35rem;font-family:var(--mono);font-size:0.66rem;color:#94a3b8;">
+                Verified by ${s.reviewedBy || 'Admin Gimbert Ludovice'} • ${s.reviewedAt}
+              </small>
+            </div>
+          `).join('')
+        : '<div class="empty-box">Wala pang na-approve na submission mula sa Admin Dashboard.</div>';
+    }
+
+    document.getElementById('studentTaskSubmitForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const tasks = getAdminSavedTasks();
+      const taskId = document.getElementById('selectTaskId').value;
+      const taskObj = tasks.find(t => t.id === taskId);
+      if (!taskObj) return;
+
+      const submission = {
+        subId: 'SUB-' + Date.now(),
+        taskId: taskObj.id,
+        subject: taskObj.subject,
+        taskTitle: taskObj.title,
+        studentName: document.getElementById('studentFullName').value.trim(),
+        studentEmail: document.getElementById('studentEmail').value.trim().toLowerCase(),
+        proofAndGcash: document.getElementById('studentGcashOrProof').value.trim(),
+        notes: document.getElementById('studentNotes').value.trim(),
+        rewardAmount: taskObj.rewardAmount || 100,
+        status: 'PENDING_GIMBERT_REVIEW',
+        submittedAt: new Date().toLocaleString()
+      };
+
+      const subs = JSON.parse(localStorage.getItem(SUBMISSIONS_KEY) || '[]');
+      subs.unshift(submission);
+      localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(subs));
+
+      e.target.reset();
+      document.getElementById('submitFeedback').textContent = `✅ Naipadala na sa Admin Dashboard (${submission.subId})!`;
+      renderCongratsRewards();
+    });
+
+    window.addEventListener('storage', () => {
+      renderTasks();
+      renderCongratsRewards();
+    });
+
+    renderTasks();
+    renderCongratsRewards();
+  </script>
+</body>
+</html>
