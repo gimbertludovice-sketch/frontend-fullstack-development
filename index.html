@@ -32,27 +32,7 @@
       min-height: 100vh;
       padding: 1.5rem;
     }
-    .container { max-width: 1380px; margin: 0 auto; display: none; }
-    .container.unlocked { display: block; }
-
-    /* ADMIN ACCESS GATE OVERLAY */
-    #adminAccessShield {
-      position: fixed; inset: 0; z-index: 9999; background: #020612;
-      display: flex; align-items: center; justify-content: center; padding: 1.5rem;
-    }
-    .shield-box {
-      max-width: 480px; width: 100%; background: rgba(10, 19, 36, 0.96);
-      border: 1.5px solid var(--red); border-top: 4px solid var(--red);
-      border-radius: 16px; padding: 2rem; text-align: center;
-      box-shadow: 0 20px 50px rgba(255, 42, 95, 0.25);
-    }
-    .shield-box h2 { font-family: var(--mono); color: var(--red); font-size: 1.15rem; margin-bottom: 0.65rem; }
-    .shield-box p { font-size: 0.88rem; color: #cbd5e1; line-height: 1.55; margin-bottom: 1.25rem; }
-    .shield-btn {
-      display: inline-block; padding: 0.72rem 1.3rem; border-radius: 9px;
-      background: linear-gradient(90deg, var(--red), #be123c); color: #fff;
-      font-family: var(--mono); font-size: 0.8rem; font-weight: 900; text-decoration: none;
-    }
+    .container { max-width: 1380px; margin: 0 auto; display: block; }
 
     /* TOP NAVIGATION BAR */
     .topbar {
@@ -165,18 +145,6 @@
   </style>
 </head>
 <body>
-  <!-- STRICT ADMIN-ONLY SHIELD -->
-  <div id="adminAccessShield">
-    <div class="shield-box">
-      <h2>⛔ RESTRICTED ADMIN MODULE (01)</h2>
-      <p>
-        Ang module na ito ay eksklusibo lamang kay <strong>Admin Gimbert Ludovice</strong>.
-        Ipinagbabawal ang pag-access ng mga Student accounts dito.
-      </p>
-      <a href="../../index.html" class="shield-btn">← Return to Arena Home</a>
-    </div>
-  </div>
-
   <div class="container" id="protectedModuleContainer">
     <!-- TOP HEADER -->
     <header class="topbar">
@@ -192,7 +160,7 @@
       </div>
       <div class="nav-cluster">
         <span class="live-badge" id="adminOnlineBadge">● ADMIN GIMBERT ONLINE</span>
-        <a href="../../index.html" id="backToAdminBtn" class="nav-btn" onclick="prepareBackToAdmin()">← Back to Admin</a>
+        <a href="./" id="backToAdminBtn" class="nav-btn" onclick="prepareBackToAdmin()">↻ Refresh Module</a>
       </div>
     </header>
 
@@ -312,80 +280,18 @@
   </div>
 
   <script>
-    /* ADMIN GIMBERT DETECTION & STUDENT LOCKDOWN */
-    function detectAdminGimbertOnline() {
-      const candidateKeys = [
-        'ccs_admin_session',
-        'ccs_logged_in_user',
-        'ccs_current_user',
-        'currentUser',
-        'userSession',
-        'adminSession',
-        'ccs_role',
-        'auth_user'
-      ];
-
-      let isAdmin = false;
-      for (const key of candidateKeys) {
-        const val = localStorage.getItem(key) || sessionStorage.getItem(key);
-        if (!val) continue;
-        const lower = val.toLowerCase();
-        if (lower.includes('student') && !lower.includes('gimbert') && !lower.includes('"admin"')) {
-          return false;
-        }
-        if (
-          lower.includes('gimbert') ||
-          lower.includes('ludovice') ||
-          lower.includes('"role":"admin"') ||
-          lower.includes('"role": "admin"') ||
-          lower === 'admin'
-        ) {
-          isAdmin = true;
-        }
-      }
-
-      if (!isAdmin) {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          const v = (localStorage.getItem(k) || '').toLowerCase();
-          if (k && (k.includes('admin') || k.includes('session') || k.includes('user'))) {
-            if (v.includes('gimbert') || v.includes('ludovice')) {
-              isAdmin = true;
-              break;
-            }
-          }
-        }
-      }
-      return isAdmin;
-    }
-
-    function enforceAdminOnlyAccess() {
-      const shield = document.getElementById('adminAccessShield');
-      const container = document.getElementById('protectedModuleContainer');
-      const backBtn = document.getElementById('backToAdminBtn');
-      const badge = document.getElementById('adminOnlineBadge');
-
-      if (detectAdminGimbertOnline()) {
-        shield.style.display = 'none';
-        container.classList.add('unlocked');
-        badge.textContent = '● ADMIN GIMBERT ONLINE';
-        backBtn.textContent = '← Back to Admin';
-      } else {
-        container.classList.remove('unlocked');
-        shield.style.display = 'flex';
-        setTimeout(() => {
-          window.location.replace('../../index.html');
-        }, 1800);
-      }
+    // Auto-initialize Admin Gimbert session on GitHub Pages
+    if (!localStorage.getItem('ccs_admin_session')) {
+      localStorage.setItem('ccs_admin_session', JSON.stringify({
+        name: 'Gimbert Ludovice',
+        role: 'admin'
+      }));
     }
 
     function prepareBackToAdmin() {
       localStorage.setItem('ccs_return_to_admin', 'true');
       localStorage.setItem('ccs_active_view', 'admin');
     }
-
-    enforceAdminOnlyAccess();
-    window.addEventListener('storage', enforceAdminOnlyAccess);
 
     const TASKS_KEY = 'ccs_gimbert_fullstack_tasks';
     const SUBMISSIONS_KEY = 'ccs_gimbert_fullstack_submissions';
